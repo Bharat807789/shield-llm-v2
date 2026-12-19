@@ -1,0 +1,48 @@
+version: '3.9'
+
+services:
+  shield-llm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shield-llm
+    ports:
+      - "80:80"      # Frontend (nginx)
+      - "8000:8000"  # Backend API (for direct access)
+    environment:
+      # Required: Set your API keys
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      # Optional: Configuration
+      - DEFAULT_PROVIDER=${DEFAULT_PROVIDER:-ollama}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - ENABLE_ML_CLASSIFIER=${ENABLE_ML_CLASSIFIER:-false}
+      - RISK_BLOCK_THRESHOLD=${RISK_BLOCK_THRESHOLD:-0.55}
+    volumes:
+      - ./backend/shieldllm_audit.db:/app/shieldllm_audit.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Ollama for local LLMs
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    if: ${OLLAMA_ENABLED:-true}
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+
+volumes:
+  ollama_data:

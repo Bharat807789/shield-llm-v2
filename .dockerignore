@@ -1,0 +1,12 @@
+**
+!backend/**/*.py
+!backend/requirements.txt
+!frontend/
+!frontend/package*.json
+!frontend/index.html
+!frontend/src/
+!frontend/public/
+!Dockerfile
+!docker-compose.yaml
+!docker/
+!README.md
